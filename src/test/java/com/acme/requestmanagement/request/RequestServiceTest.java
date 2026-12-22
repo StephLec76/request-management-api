@@ -30,7 +30,7 @@ public class RequestServiceTest {
         list.add(new Request("title 3", "status 3", "description 3"));
         when(requestRepository.findAll()).thenReturn(list);
 
-        List<Request> returnedList = this.requestService.getAll();
+        List<Request> returnedList = requestService.getAll();
 
         assertEquals(3, returnedList.size());
         Request secondRequest = list.get(1);

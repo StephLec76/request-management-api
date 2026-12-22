@@ -4,18 +4,29 @@ A backend API for managing business requests, built with Spring Boot and Postgre
 
 ## Current functionality
 
-The API currently provides an endpoint to retrieve all requests:
-
-- `GET /requests` — returns the list of requests stored in PostgreSQL.
+- `GET /requests` returns the list of requests stored in PostgreSQL.
+- `POST /requests` creates a request in PostgreSQL and returns it as JSON with `201 Created`.
 
 Requests currently have an ID, title, status, and description.
 
+### Create a request
+
+Send `POST /requests` with `Content-Type: application/json` and a body such as the following.
+
+```json
+{
+  "title": "Review purchase order",
+  "status": "To do",
+  "description": "Check the quantities before approval."
+}
+```
+
+Include a non-empty `title` and a `status`. The `description` is optional. A missing, null, or empty `title` returns `400 Bad Request`.
+
 ## Planned functionality
 
-The planned initial scope is to provide a REST API to:
+The remaining endpoints in the initial scope are:
 
-- Create a request.
-- List requests.
 - Retrieve a request by its ID.
 - Mark a request as completed.
 

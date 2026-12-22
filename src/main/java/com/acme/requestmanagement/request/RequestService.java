@@ -4,8 +4,12 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
 
 @Service
+@Validated
 public class RequestService {
 
     @Autowired
@@ -13,6 +17,10 @@ public class RequestService {
 
     public List<Request> getAll() {
         return this.requestRepository.findAll();
+    }
+
+    public Request createRequest(@Valid Request request) {
+        return this.requestRepository.save(request);
     }
 
 }
