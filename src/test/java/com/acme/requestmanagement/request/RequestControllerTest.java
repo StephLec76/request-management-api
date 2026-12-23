@@ -34,9 +34,9 @@ public class RequestControllerTest {
         @Test
         void getAll_returnAllRequests() throws Exception {
                 List<Request> fakeRequestsList = new ArrayList<Request>();
-                fakeRequestsList.add(new Request("title1", "status1", "description1"));
-                fakeRequestsList.add(new Request("title2", "status2", "description2"));
-                fakeRequestsList.add(new Request("title3", "status3", "description3"));
+                fakeRequestsList.add(new Request("title1", RequestStatus.DONE, "description1"));
+                fakeRequestsList.add(new Request("title2", RequestStatus.IN_PROGRESS, "description2"));
+                fakeRequestsList.add(new Request("title3", RequestStatus.TODO, "description3"));
 
                 when(mockRequestService.getAll()).thenReturn(fakeRequestsList);
 
@@ -44,7 +44,7 @@ public class RequestControllerTest {
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.length()").value(3))
                                 .andExpect(jsonPath("$[0].title").value("title1"))
-                                .andExpect(jsonPath("$[0].status").value("status1"))
+                                .andExpect(jsonPath("$[0].status").value(RequestStatus.DONE.toString()))
                                 .andExpect(jsonPath("$[0].description").value("description1"));
 
         }
@@ -52,14 +52,14 @@ public class RequestControllerTest {
         @Test
         void createRequest_requestWithMandatoryFieldsValuedIsPersisted() throws Exception {
 
-                Request request = new Request("title", "status", "description");
+                Request request = new Request("title", RequestStatus.TODO, "description");
 
                 when(mockRequestService.createRequest(any())).thenReturn(request);
 
                 mock.perform(post("/requests").content(objectMapper.writeValueAsString(request))
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isCreated())
-                                .andExpect(jsonPath("$.status").value("status"))
+                                .andExpect(jsonPath("$.status").value(RequestStatus.TODO.toString()))
                                 .andExpect(jsonPath("$.title").value("title"))
                                 .andExpect(jsonPath("$.description").value("description"));
 
@@ -68,13 +68,13 @@ public class RequestControllerTest {
         @Test
         void createRequest_requestWithoutTitleFails() throws Exception {
 
-                Request requestWithNullTitle = new Request(null, "status", "description");
+                Request requestWithNullTitle = new Request(null, RequestStatus.TODO, "description");
 
                 mock.perform(post("/requests").content(objectMapper.writeValueAsString(requestWithNullTitle))
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isBadRequest());
 
-                Request requestWithBlankTitle = new Request("", "status", "description");
+                Request requestWithBlankTitle = new Request("", RequestStatus.TODO, "description");
                 mock.perform(post("/requests").content(objectMapper.writeValueAsString(requestWithBlankTitle))
                                 .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest());
 

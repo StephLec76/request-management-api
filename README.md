@@ -11,17 +11,26 @@ Requests currently have an ID, title, status, and description.
 
 ### Create a request
 
-Send `POST /requests` with `Content-Type: application/json` and a body such as the following.
+Set `API_BASE_URL` to your API's base URL, then send a JSON body to `POST /requests`.
+
+```bash
+curl -i "${API_BASE_URL}/requests" \
+  -H 'Content-Type: application/json' \
+  --data '{"title":"Review purchase order","description":"Check the quantities before approval."}'
+```
+
+The request body requires a non-empty `title` and accepts an optional `description`. A missing, null, or empty `title` returns `400 Bad Request`. The API generates the `id` and initializes the `status` to `TODO`.
+
+A successful call returns `201 Created` with the saved request, including the submitted description when provided.
 
 ```json
 {
+  "id": 1,
   "title": "Review purchase order",
-  "status": "To do",
+  "status": "TODO",
   "description": "Check the quantities before approval."
 }
 ```
-
-Include a non-empty `title` and a `status`. The `description` is optional. A missing, null, or empty `title` returns `400 Bad Request`.
 
 ## Planned functionality
 

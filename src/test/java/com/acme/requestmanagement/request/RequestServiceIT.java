@@ -24,13 +24,13 @@ public class RequestServiceIT {
 
     @Test
     void createRequest_requestWithEmptyTitleFails() {
-        Request requestWithNullTitle = new Request(null, "status", "description");
+        Request requestWithNullTitle = new Request(null, RequestStatus.TODO, "description");
 
         assertThrows(ConstraintViolationException.class, () -> {
             requestService.createRequest(requestWithNullTitle);
         });
 
-        Request requestWithEmptyTitle = new Request("", "status", "description");
+        Request requestWithEmptyTitle = new Request("", RequestStatus.TODO, "description");
         assertThrows(ConstraintViolationException.class, () -> {
             requestService.createRequest(requestWithEmptyTitle);
         });
