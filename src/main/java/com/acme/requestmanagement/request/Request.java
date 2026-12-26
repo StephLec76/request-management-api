@@ -33,6 +33,13 @@ public class Request {
         this.description = description;
     }
 
+    public Request(Long id, String title, RequestStatus status, String description) {
+        this.id = id;
+        this.title = title;
+        this.status = status;
+        this.description = description;
+    }
+
     public Request(String title, String description) {
         this.title = title;
         this.status = RequestStatus.TODO;
@@ -47,8 +54,16 @@ public class Request {
         return this.title;
     }
 
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
     public RequestStatus getStatus() {
         return this.status;
+    }
+
+    public void setStatus(RequestStatus status) {
+        this.status = status;
     }
 
     public String getDescription() {

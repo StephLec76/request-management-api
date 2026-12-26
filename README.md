@@ -6,6 +6,7 @@ A backend API for managing business requests, built with Spring Boot and Postgre
 
 - `GET /requests` returns the list of requests stored in PostgreSQL.
 - `POST /requests` creates a request in PostgreSQL and returns it as JSON with `201 Created`.
+- `PUT /requests/{id}` updates an existing request in PostgreSQL and returns `204 No Content`.
 
 Requests currently have an ID, title, status, and description.
 
@@ -32,16 +33,30 @@ A successful call returns `201 Created` with the saved request, including the su
 }
 ```
 
+### Update a request
+
+Send the new `title`, `status`, and `description` to `PUT /requests/{id}`. Use the ID of an existing request.
+
+```bash
+curl -i -X PUT "${API_BASE_URL}/requests/1" \
+  -H 'Content-Type: application/json' \
+  --data '{"title":"Review purchase order","status":"DONE","description":"Quantities verified."}'
+```
+
+A successful update returns `204 No Content` with an empty body. Supply a non-empty `title` and one of `TODO`, `IN_PROGRESS`, or `DONE` for `status`. Omitting `description` or setting it to `null` clears the stored description.
+
+| Response | Condition |
+| --- | --- |
+| `400 Bad Request` | The title is missing, null, or empty. |
+| `404 Not Found` | No request exists with the given ID. |
+| `409 Conflict` | The update attempts to change the status from `DONE` to `TODO`. |
+
 ## Planned functionality
 
-The remaining endpoints in the initial scope are:
-
 - Retrieve a request by its ID.
-- Mark a request as completed.
+- Add creation and update timestamps to requests.
 
-The planned request model includes a title, a description, a status, and creation and update timestamps. The initial workflow will have two statuses: `To do` and `Completed`. A completed request will not be allowed to return to `To do`.
-
-The API will use PostgreSQL for persistence. The first increment will not include a graphical user interface.
+The first increment will not include a graphical user interface.
 
 ## Technology stack
 

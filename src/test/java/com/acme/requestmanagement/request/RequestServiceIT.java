@@ -37,4 +37,12 @@ public class RequestServiceIT {
 
     }
 
+    @Test
+    void updateRequest_emptyingTitleThrowsException() {
+        assertThrows(ConstraintViolationException.class, () -> {
+            requestService.updateRequest(1234L, "", RequestStatus.TODO,
+                    "another description");
+        });
+    }
+
 }

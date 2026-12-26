@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import com.acme.requestmanagement.request.dto.CreateRequestDto;
+import com.acme.requestmanagement.request.dto.UpdateRequestDto;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -89,6 +90,24 @@ class RequestIT {
         assertEquals(1, requestListStored.size());
 
         assertEquals(request.title(), requestListStored.getFirst().getTitle());
+
+    }
+
+    @Test
+    void shouldUpdateRequestInNominalUseCase() {
+        Request existingEntity = requestRepository
+                .save(new Request("initial title", RequestStatus.TODO, "initial description"));
+
+        UpdateRequestDto updateRequestDTO = new UpdateRequestDto("another title", RequestStatus.DONE,
+                "another description");
+
+        restClient.put().uri("/requests/" + existingEntity.getId()).contentType(MediaType.APPLICATION_JSON)
+                .body(objectMapper.writeValueAsString(updateRequestDTO)).exchange();
+
+        Request updatedEntity = requestRepository.findById(existingEntity.getId()).get();
+        assertEquals("another title", updatedEntity.getTitle());
+        assertEquals("another description", updatedEntity.getDescription());
+        assertEquals(RequestStatus.DONE, updatedEntity.getStatus());
 
     }
 

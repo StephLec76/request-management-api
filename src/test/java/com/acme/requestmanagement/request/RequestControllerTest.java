@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +18,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.acme.requestmanagement.request.dto.CreateRequestDto;
+import com.acme.requestmanagement.request.dto.UpdateRequestDto;
+import com.acme.requestmanagement.request.exception.InvalidStatusTransitionException;
+
+import jakarta.persistence.EntityNotFoundException;
 import tools.jackson.databind.ObjectMapper;
 
 @WebMvcTest(RequestController.class)
@@ -50,7 +56,7 @@ public class RequestControllerTest {
         }
 
         @Test
-        void createRequest_requestWithMandatoryFieldsValuedIsPersisted() throws Exception {
+        void createRequest_requestWithMandatoryFieldsValuedReturns201() throws Exception {
 
                 Request request = new Request("title", RequestStatus.TODO, "description");
 
@@ -66,17 +72,64 @@ public class RequestControllerTest {
         }
 
         @Test
-        void createRequest_requestWithoutTitleFails() throws Exception {
+        void createRequest_requestWithoutTitleReturn400() throws Exception {
 
-                Request requestWithNullTitle = new Request(null, RequestStatus.TODO, "description");
+                CreateRequestDto requestWithNullTitle = new CreateRequestDto(null, "description");
 
                 mock.perform(post("/requests").content(objectMapper.writeValueAsString(requestWithNullTitle))
                                 .contentType(MediaType.APPLICATION_JSON))
                                 .andExpect(status().isBadRequest());
 
-                Request requestWithBlankTitle = new Request("", RequestStatus.TODO, "description");
+                CreateRequestDto requestWithBlankTitle = new CreateRequestDto("", "description");
                 mock.perform(post("/requests").content(objectMapper.writeValueAsString(requestWithBlankTitle))
                                 .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest());
+
+        }
+
+        @Test
+        void updateRequest_unexistingIdReturns404() throws Exception {
+                String updatedTitle = "new title";
+                String updatedDescription = "updated descrption";
+                RequestStatus updatedStatus = RequestStatus.IN_PROGRESS;
+                UpdateRequestDto updateRequest = new UpdateRequestDto(updatedTitle, updatedStatus, updatedDescription);
+
+                when(mockRequestService.updateRequest(any(), any(), any(), any()))
+                                .thenThrow(EntityNotFoundException.class);
+
+                mock.perform(put("/requests/1234").content(objectMapper.writeValueAsString(updateRequest))
+                                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isNotFound());
+
+        }
+
+        @Test
+        void updateRequest_statusRollbackReturns409() throws Exception {
+
+                UpdateRequestDto updateRequest = new UpdateRequestDto("any title", RequestStatus.TODO,
+                                "any description");
+
+                when(mockRequestService.updateRequest(any(), any(), any(), any()))
+                                .thenThrow(InvalidStatusTransitionException.class);
+
+                mock.perform(put("/requests/1234").content(objectMapper.writeValueAsString(updateRequest))
+                                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isConflict());
+        }
+
+        @Test
+        void updateRequest_emptyingTitleReturns400() throws Exception {
+                UpdateRequestDto updateRequestEmptyingTitle = new UpdateRequestDto(null, RequestStatus.TODO,
+                                "another description");
+                mock.perform(put("/requests/1234").content(objectMapper.writeValueAsString(updateRequestEmptyingTitle))
+                                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isBadRequest());
+        }
+
+        @Test
+        void updateRequest_whenEverythingsCorrectReturns201() throws Exception {
+
+                UpdateRequestDto updateRequest = new UpdateRequestDto("another title", RequestStatus.IN_PROGRESS,
+                                "another description");
+
+                mock.perform(put("/requests/1234").content(objectMapper.writeValueAsString(updateRequest))
+                                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isNoContent());
 
         }
 
